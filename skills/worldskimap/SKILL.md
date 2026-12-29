@@ -13,12 +13,14 @@ Base address: `https://worldskimap.com/api/v1`
 | Need | Request |
 | --- | --- |
 | Find resorts | `/resorts/search?…` |
-| Everything on one resort | `/resorts/{slug}` |
+| Everything on one resort | `/resorts/{slug}`, takes only `?lang=` |
 | Which of several towns is meant | `/places/search?q=Geneva` |
 | 2 to 4 resorts side by side | `/resorts/compare?slugs=a,b,c` |
 | Season pass or day tickets | `/tools/pass-calculator?trips=slug:days,slug:days` |
 
 All parameters with units and limits: `https://worldskimap.com/api/v1/openapi.json`
+
+Every endpoint checks its parameters strictly. Send only the ones listed for that endpoint. Any other one gets HTTP 400 `unknown_parameter`, and `allowed` in the answer lists the right ones.
 
 ## From the question to the request
 
@@ -46,7 +48,7 @@ Most resorts that people visit from Tokyo lie 150 to 220 km away, so use `radius
 1. Search with the filters above.
 2. Check `resolved_place`. If it is the wrong town, use one of `other_places` or ask.
 3. Read `excluded_missing_data`. It counts resorts that were left out because nobody has the figure, not because they failed.
-4. Fetch `/resorts/{slug}` for the two or three you want to recommend. Transfers, season dates and guides are there.
+4. Fetch `/resorts/{slug}` for the two or three you want to recommend. It accepts only `?lang=`. Leave out `near=`, `radius_km=`, `include=` and every other search parameter, or it answers HTTP 400. All blocks are in the answer anyway. Transfers, season dates and guides are there.
 5. Several resorts and a pass in question: run the pass calculator.
 6. Answer with the figures, name the trade-offs, and link `urls.map_3d` and `urls.detail` for each resort.
 

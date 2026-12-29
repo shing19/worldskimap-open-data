@@ -47,7 +47,7 @@
      "Resorts"
     ],
     "summary": "Search resorts",
-    "description": "Find resorts by place, runs, snow, pass and price. All filters must match. A resort without data for a filter is left out and counted in excluded_missing_data.\n\nExample: https://worldskimap.com/api/v1/resorts/search?near=Tokyo&radius_km=200&skill_level=beginner&min_longest_easy_run_km=2&sort=longest_easy_run&limit=5\n\nExample: https://worldskimap.com/api/v1/resorts/search?region=europe&min_snow_7d_cm=1&sort=snow_7d&include=weather&limit=5\n\nExample: https://worldskimap.com/api/v1/resorts/search?country=US,CA&pass=ikon&sort=vertical&include=passes&limit=5",
+    "description": "Find resorts by place, runs, snow, pass and price. All filters must match. Resorts without data for a filter are left out and counted in excluded_missing_data.\n\nExample: https://worldskimap.com/api/v1/resorts/search?near=Tokyo&radius_km=200&skill_level=beginner&sort=longest_easy_run&limit=5",
     "parameters": [
      {
       "name": "near",
@@ -687,7 +687,7 @@
      "Resorts"
     ],
     "summary": "One resort",
-    "description": "Everything we have on one resort: runs by grade, longest runs, forecast, snow history, passes, season, transfers, guides and photos.\n\nExample: https://worldskimap.com/api/v1/resorts/niseko-united",
+    "description": "Everything on one resort: runs, forecast, snow history, passes, season, transfers and guides. For agents: Accepts ONLY the optional 'lang' query parameter. Do NOT pass search filters such as 'near', 'radius_km', or 'include' here: unknown query parameters return HTTP 400.",
     "parameters": [
      {
       "name": "slug",
@@ -911,7 +911,7 @@
      "Resorts"
     ],
     "summary": "Compare resorts",
-    "description": "Two to four resorts side by side, never more than four in one request.\n\nExample: https://worldskimap.com/api/v1/resorts/compare?slugs=niseko-united,rusutsu,furano",
+    "description": "Two to four resorts side by side, never more than four in one request. Strict query validation: pass only the documented parameters for this endpoint.\n\nExample: https://worldskimap.com/api/v1/resorts/compare?slugs=niseko-united,rusutsu,furano",
     "parameters": [
      {
       "name": "slugs",
@@ -1021,7 +1021,7 @@
      "Tools"
     ],
     "summary": "Pass or day tickets",
-    "description": "What a trip costs on each season pass and with day tickets, with shared days, blackout dates and discounts. Write each stay as slug:days, for example trips=niseko-united:4,rusutsu:3 for four days in Niseko and three in Rusutsu.\n\nExample: https://worldskimap.com/api/v1/tools/pass-calculator?trips=niseko-united:4,rusutsu:3",
+    "description": "What a trip costs on each season pass and with day tickets, blackout dates and discounts included. Write stays as slug:days. Strict query validation: pass only the documented parameters for this endpoint.\n\nExample: https://worldskimap.com/api/v1/tools/pass-calculator?trips=niseko-united:4,rusutsu:3",
     "parameters": [
      {
       "name": "trips",
