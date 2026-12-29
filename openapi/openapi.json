@@ -1,0 +1,3777 @@
+{
+ "openapi": "3.1.0",
+ "info": {
+  "title": "WorldSkiMap Open Ski Resort API",
+  "version": "1.0.0",
+  "summary": "5,783 ski resorts worldwide by place, runs, snow and season pass. No key.",
+  "description": "Read-only and free, no key and no account. 60 requests a minute for each IP address, up to 20 at once.\n\nnull means we have no data. It never means zero. Each resort has data_coverage, which says field by field what is known. Do not fill gaps with estimates.\n\nSnow filters use the NOAA GFS forecast, which covers every resort. MET Norway daily forecasts and ERA5 snow history cover 1,420 resorts. Prices, seasons and transfers cover the 27 flagship resorts.\n\nThe longest run is the longest continuous run of one name in OpenStreetMap, not a figure of the resort.\n\nThis description is under the MIT licence. The data is under the Open Database License 1.0: credit WorldSkiMap and OpenStreetMap contributors.",
+  "contact": {
+   "name": "WorldSkiMap",
+   "url": "https://worldskimap.com/open-data"
+  },
+  "license": {
+   "name": "MIT",
+   "identifier": "MIT"
+  },
+  "x-data-license": {
+   "name": "ODbL-1.0",
+   "url": "https://opendatacommons.org/licenses/odbl/1-0/"
+  }
+ },
+ "externalDocs": {
+  "description": "Documentation, data dictionary and downloads",
+  "url": "https://worldskimap.com/open-data"
+ },
+ "servers": [
+  {
+   "url": "https://worldskimap.com/api/v1"
+  }
+ ],
+ "tags": [
+  {
+   "name": "Resorts"
+  },
+  {
+   "name": "Places"
+  },
+  {
+   "name": "Tools"
+  }
+ ],
+ "security": [],
+ "paths": {
+  "/resorts/search": {
+   "get": {
+    "operationId": "searchResorts",
+    "tags": [
+     "Resorts"
+    ],
+    "summary": "Search resorts",
+    "description": "Find resorts by place, runs, snow, pass and price. All filters must match. A resort without data for a filter is left out and counted in excluded_missing_data.\n\nExample: https://worldskimap.com/api/v1/resorts/search?near=Tokyo&radius_km=200&skill_level=beginner&min_longest_easy_run_km=2&sort=longest_easy_run&limit=5\n\nExample: https://worldskimap.com/api/v1/resorts/search?region=europe&min_snow_7d_cm=1&sort=snow_7d&include=weather&limit=5\n\nExample: https://worldskimap.com/api/v1/resorts/search?country=US,CA&pass=ikon&sort=vertical&include=passes&limit=5",
+    "parameters": [
+     {
+      "name": "near",
+      "in": "query",
+      "required": false,
+      "description": "A town, city, province or state, in any of the 19 languages. Add a country when the name is common: Geneva, Switzerland. Results carry distance_km, a straight line and not a driving distance. For agents: Pass the city as the person said it, then check resolved_place in the answer. Airport codes such as HND do not work: use the city. Most resorts skiers visit from Tokyo lie 150 to 220 km away in Kanto, Niigata and Nagano, so use radius_km=200 or more there.",
+      "schema": {
+       "type": "string",
+       "maxLength": 100
+      },
+      "example": "Tokyo",
+      "x-group": "Place",
+      "x-summary": "A town, city, province or state, in any of the 19 languages. Add a country when the name is common: Geneva, Switzerland. Results carry distance_km, a straight line and not a driving distance.",
+      "x-agents": "Pass the city as the person said it, then check resolved_place in the answer. Airport codes such as HND do not work: use the city. Most resorts skiers visit from Tokyo lie 150 to 220 km away in Kanto, Niigata and Nagano, so use radius_km=200 or more there."
+     },
+     {
+      "name": "radius_km",
+      "in": "query",
+      "required": false,
+      "description": "How far from near, or from lat and lon. For agents: Widen it when few resorts match.",
+      "schema": {
+       "type": "number",
+       "minimum": 1,
+       "maximum": 1000,
+       "default": 150
+      },
+      "example": 200,
+      "x-group": "Place",
+      "x-summary": "How far from near, or from lat and lon.",
+      "x-agents": "Widen it when few resorts match."
+     },
+     {
+      "name": "lat",
+      "in": "query",
+      "required": false,
+      "description": "Latitude of the centre, together with lon. Not together with near.",
+      "schema": {
+       "type": "number",
+       "minimum": -90,
+       "maximum": 90
+      },
+      "example": 35.69,
+      "x-group": "Place"
+     },
+     {
+      "name": "lon",
+      "in": "query",
+      "required": false,
+      "description": "Longitude of the centre, together with lat.",
+      "schema": {
+       "type": "number",
+       "minimum": -180,
+       "maximum": 180
+      },
+      "example": 139.69,
+      "x-group": "Place"
+     },
+     {
+      "name": "country",
+      "in": "query",
+      "required": false,
+      "description": "One or more two-letter ISO country codes, separated by commas.",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z]{2}$"
+       }
+      },
+      "style": "form",
+      "explode": false,
+      "example": [
+       "FR",
+       "CH",
+       "IT"
+      ],
+      "x-group": "Place"
+     },
+     {
+      "name": "region",
+      "in": "query",
+      "required": false,
+      "description": "A large region (europe, north-america, asia, oceania, south-america, africa), a region of the site (alps, japan, switzerland, france, austria, italy, canada, china, hokkaido, nagano, colorado, utah, california) or the name of a state or province. An underscore works like a hyphen.",
+      "schema": {
+       "type": "string",
+       "maxLength": 100
+      },
+      "example": "europe",
+      "x-group": "Place"
+     },
+     {
+      "name": "q",
+      "in": "query",
+      "required": false,
+      "description": "Words of the resort name, in English, the local script or a translation. Without sort, the best match comes first. For agents: Use it to find the slug of a resort you know by name.",
+      "schema": {
+       "type": "string",
+       "maxLength": 100
+      },
+      "example": "Niseko",
+      "x-group": "Place",
+      "x-summary": "Words of the resort name, in English, the local script or a translation. Without sort, the best match comes first.",
+      "x-agents": "Use it to find the slug of a resort you know by name."
+     },
+     {
+      "name": "tier",
+      "in": "query",
+      "required": false,
+      "description": "flagship: only the 27 resorts with checked prices, seasons and transfers. all: every resort.",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "all",
+        "flagship"
+       ],
+       "default": "all"
+      },
+      "x-group": "Place"
+     },
+     {
+      "name": "skill_level",
+      "in": "query",
+      "required": false,
+      "description": "A shortcut for these filters. beginner: min_easy_runs=2 and min_easy_pct=25. intermediate: min_intermediate_pct=30. advanced: min_advanced_pct=20. freeride: at least one mapped freeride run. It also steers the composite order. For agents: A filter you set yourself replaces the value of the shortcut.",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "beginner",
+        "intermediate",
+        "advanced",
+        "freeride"
+       ]
+      },
+      "example": "beginner",
+      "x-group": "Runs and level",
+      "x-summary": "A shortcut for these filters. beginner: min_easy_runs=2 and min_easy_pct=25. intermediate: min_intermediate_pct=30. advanced: min_advanced_pct=20. freeride: at least one mapped freeride run. It also steers the composite order.",
+      "x-agents": "A filter you set yourself replaces the value of the shortcut."
+     },
+     {
+      "name": "min_longest_easy_run_km",
+      "in": "query",
+      "required": false,
+      "description": "Least length of the longest novice or easy run: the longest continuous run of one name in OpenStreetMap, not a figure of the resort. For agents: For beginners who want long, relaxed descents, start with 2.",
+      "schema": {
+       "type": "number",
+       "minimum": 0,
+       "maximum": 50
+      },
+      "example": 2,
+      "x-group": "Runs and level",
+      "x-summary": "Least length of the longest novice or easy run: the longest continuous run of one name in OpenStreetMap, not a figure of the resort.",
+      "x-agents": "For beginners who want long, relaxed descents, start with 2."
+     },
+     {
+      "name": "min_longest_run_km",
+      "in": "query",
+      "required": false,
+      "description": "Least length of the longest run of any grade but freeride, measured in the same way.",
+      "schema": {
+       "type": "number",
+       "minimum": 0,
+       "maximum": 50
+      },
+      "example": 5,
+      "x-group": "Runs and level"
+     },
+     {
+      "name": "min_easy_runs",
+      "in": "query",
+      "required": false,
+      "description": "Least number of novice and easy runs.",
+      "schema": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 1000
+      },
+      "x-group": "Runs and level"
+     },
+     {
+      "name": "min_easy_pct",
+      "in": "query",
+      "required": false,
+      "description": "Least share of novice and easy runs, in percent of the runs with a known grade.",
+      "schema": {
+       "type": "number",
+       "minimum": 0,
+       "maximum": 100
+      },
+      "example": 40,
+      "x-group": "Runs and level"
+     },
+     {
+      "name": "min_intermediate_pct",
+      "in": "query",
+      "required": false,
+      "description": "Least share of intermediate runs, in percent.",
+      "schema": {
+       "type": "number",
+       "minimum": 0,
+       "maximum": 100
+      },
+      "x-group": "Runs and level"
+     },
+     {
+      "name": "min_advanced_pct",
+      "in": "query",
+      "required": false,
+      "description": "Least share of advanced and expert runs, in percent.",
+      "schema": {
+       "type": "number",
+       "minimum": 0,
+       "maximum": 100
+      },
+      "x-group": "Runs and level"
+     },
+     {
+      "name": "min_runs",
+      "in": "query",
+      "required": false,
+      "description": "Least number of runs mapped in OpenStreetMap. Pieces of one name count once.",
+      "schema": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 5000
+      },
+      "x-group": "Runs and level"
+     },
+     {
+      "name": "max_runs",
+      "in": "query",
+      "required": false,
+      "description": "Greatest number of runs, to find small resorts.",
+      "schema": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 5000
+      },
+      "x-group": "Runs and level"
+     },
+     {
+      "name": "min_pistes_km",
+      "in": "query",
+      "required": false,
+      "description": "Least total length of pistes.",
+      "schema": {
+       "type": "number",
+       "minimum": 0,
+       "maximum": 2000
+      },
+      "x-group": "Runs and level"
+     },
+     {
+      "name": "min_vertical_m",
+      "in": "query",
+      "required": false,
+      "description": "Least height between base and summit, in metres.",
+      "schema": {
+       "type": "number",
+       "minimum": 0,
+       "maximum": 5000
+      },
+      "example": 1000,
+      "x-group": "Runs and level"
+     },
+     {
+      "name": "min_lifts",
+      "in": "query",
+      "required": false,
+      "description": "Least number of lifts.",
+      "schema": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 1000
+      },
+      "x-group": "Runs and level"
+     },
+     {
+      "name": "has_night_skiing",
+      "in": "query",
+      "required": false,
+      "description": "Only resorts with a lit run or known night hours. For agents: Only true works. No record does not mean there is none, so say unknown and not no.",
+      "schema": {
+       "type": "boolean",
+       "enum": [
+        true
+       ]
+      },
+      "example": true,
+      "x-group": "Runs and level",
+      "x-summary": "Only resorts with a lit run or known night hours.",
+      "x-agents": "Only true works. No record does not mean there is none, so say unknown and not no."
+     },
+     {
+      "name": "has_snowpark",
+      "in": "query",
+      "required": false,
+      "description": "Only resorts with a known snow park. For agents: Only true works, as above.",
+      "schema": {
+       "type": "boolean",
+       "enum": [
+        true
+       ]
+      },
+      "example": true,
+      "x-group": "Runs and level",
+      "x-summary": "Only resorts with a known snow park.",
+      "x-agents": "Only true works, as above."
+     },
+     {
+      "name": "has_3d_game",
+      "in": "query",
+      "required": false,
+      "description": "true: only the 27 resorts whose runs can be skied in 3D on the site. false: only the others.",
+      "schema": {
+       "type": "boolean"
+      },
+      "x-group": "Runs and level"
+     },
+     {
+      "name": "min_snow_24h_cm",
+      "in": "query",
+      "required": false,
+      "description": "Least new snow forecast for the next 24 hours, NOAA GFS. The scale ends at 150: 150 means 150 cm or more. For agents: A forecast on a coarse grid, not a snow report and not the depth of the snow.",
+      "schema": {
+       "type": "number",
+       "minimum": 0,
+       "maximum": 150
+      },
+      "x-group": "Snow and dates",
+      "x-summary": "Least new snow forecast for the next 24 hours, NOAA GFS. The scale ends at 150: 150 means 150 cm or more.",
+      "x-agents": "A forecast on a coarse grid, not a snow report and not the depth of the snow."
+     },
+     {
+      "name": "min_snow_3d_cm",
+      "in": "query",
+      "required": false,
+      "description": "Least new snow forecast for the next 3 days. The scale ends at 150: 150 means 150 cm or more.",
+      "schema": {
+       "type": "number",
+       "minimum": 0,
+       "maximum": 150
+      },
+      "example": 20,
+      "x-group": "Snow and dates"
+     },
+     {
+      "name": "min_snow_7d_cm",
+      "in": "query",
+      "required": false,
+      "description": "Least new snow forecast for the next 7 days. The scale ends at 150: 150 means 150 cm or more.",
+      "schema": {
+       "type": "number",
+       "minimum": 0,
+       "maximum": 150
+      },
+      "example": 30,
+      "x-group": "Snow and dates"
+     },
+     {
+      "name": "min_temp_c",
+      "in": "query",
+      "required": false,
+      "description": "Lowest temperature you accept: average of the next 24 hours halfway up the mountain.",
+      "schema": {
+       "type": "number",
+       "minimum": -60,
+       "maximum": 40
+      },
+      "x-group": "Snow and dates"
+     },
+     {
+      "name": "max_temp_c",
+      "in": "query",
+      "required": false,
+      "description": "Highest temperature you accept, measured in the same way.",
+      "schema": {
+       "type": "number",
+       "minimum": -60,
+       "maximum": 40
+      },
+      "x-group": "Snow and dates"
+     },
+     {
+      "name": "month",
+      "in": "query",
+      "required": false,
+      "description": "Month of travel, 1 to 12. Adds month_snow, the average snowfall of that month in 2002 to 2021 (ERA5, 1,420 resorts). For agents: For a trip more than a week ahead use this and not the forecast.",
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 12
+      },
+      "example": 2,
+      "x-group": "Snow and dates",
+      "x-summary": "Month of travel, 1 to 12. Adds month_snow, the average snowfall of that month in 2002 to 2021 (ERA5, 1,420 resorts).",
+      "x-agents": "For a trip more than a week ahead use this and not the forecast."
+     },
+     {
+      "name": "min_month_snow_cm",
+      "in": "query",
+      "required": false,
+      "description": "Least average snowfall in that month, in centimetres for the whole month. Needs month.",
+      "schema": {
+       "type": "number",
+       "minimum": 0,
+       "maximum": 1500
+      },
+      "example": 100,
+      "x-group": "Snow and dates"
+     },
+     {
+      "name": "open_in_month",
+      "in": "query",
+      "required": false,
+      "description": "Only resorts open in this month, 1 to 12. Season dates are known for the 27 flagship resorts only. For agents: Do not use it to search the whole world.",
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 12
+      },
+      "x-group": "Snow and dates",
+      "x-summary": "Only resorts open in this month, 1 to 12. Season dates are known for the 27 flagship resorts only.",
+      "x-agents": "Do not use it to search the whole world."
+     },
+     {
+      "name": "pass",
+      "in": "query",
+      "required": false,
+      "description": "Only resorts on this season pass. any: on at least one of the four. An area listed under two names counts once.",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "epic",
+        "ikon",
+        "indy",
+        "mountain_collective",
+        "any"
+       ]
+      },
+      "example": "ikon",
+      "x-group": "Passes and price"
+     },
+     {
+      "name": "max_day_ticket_usd",
+      "in": "query",
+      "required": false,
+      "description": "Greatest price of an adult day ticket, in US dollars. Prices are known for flagship resorts only. For agents: Leaves out every resort without a known price. Do not use it to search the whole world.",
+      "schema": {
+       "type": "number",
+       "minimum": 0,
+       "maximum": 1000
+      },
+      "x-group": "Passes and price",
+      "x-summary": "Greatest price of an adult day ticket, in US dollars. Prices are known for flagship resorts only.",
+      "x-agents": "Leaves out every resort without a known price. Do not use it to search the whole world."
+     },
+     {
+      "name": "sort",
+      "in": "query",
+      "required": false,
+      "description": "Order of the results. composite weighs size, distance and fit to skill_level; distance is nearest first; month_snow needs month; all others are largest first. Resorts without the value come last.",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "composite",
+        "distance",
+        "scale",
+        "snow_7d",
+        "snow_3d",
+        "snow_24h",
+        "longest_easy_run",
+        "longest_run",
+        "easy_pct",
+        "vertical",
+        "runs",
+        "pistes_km",
+        "month_snow"
+       ],
+       "default": "composite"
+      },
+      "example": "longest_easy_run",
+      "x-group": "Sorting and output"
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "description": "Results in one answer. For agents: Five are enough for a recommendation.",
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 50,
+       "default": 10
+      },
+      "example": 5,
+      "x-group": "Sorting and output",
+      "x-summary": "Results in one answer.",
+      "x-agents": "Five are enough for a recommendation."
+     },
+     {
+      "name": "offset",
+      "in": "query",
+      "required": false,
+      "description": "Results to skip, for the next page. next_offset in the answer has the value.",
+      "schema": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 6000,
+       "default": 0
+      },
+      "x-group": "Sorting and output"
+     },
+     {
+      "name": "include",
+      "in": "query",
+      "required": false,
+      "description": "More blocks for each resort, separated by commas: weather, passes, runs_breakdown, transit, guides, videos, photos. For agents: Leave it out until you need it: answers stay short.",
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "enum": [
+         "weather",
+         "passes",
+         "runs_breakdown",
+         "transit",
+         "guides",
+         "videos",
+         "photos"
+        ]
+       }
+      },
+      "style": "form",
+      "explode": false,
+      "example": [
+       "weather",
+       "passes"
+      ],
+      "x-group": "Sorting and output",
+      "x-summary": "More blocks for each resort, separated by commas: weather, passes, runs_breakdown, transit, guides, videos, photos.",
+      "x-agents": "Leave it out until you need it: answers stay short."
+     },
+     {
+      "name": "lang",
+      "in": "query",
+      "required": false,
+      "description": "Language of names and links. A name without a translation stays as it is. For agents: Use the language of the person you answer.",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "en",
+        "zh-tw",
+        "zh-cn",
+        "ko",
+        "ja",
+        "de",
+        "fr",
+        "it",
+        "pl",
+        "es",
+        "nl",
+        "sv",
+        "cs",
+        "nb",
+        "da",
+        "fi",
+        "sk",
+        "hu",
+        "pt"
+       ],
+       "default": "en"
+      },
+      "example": "ja",
+      "x-group": "Sorting and output",
+      "x-summary": "Language of names and links. A name without a translation stays as it is.",
+      "x-agents": "Use the language of the person you answer."
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "The answer.",
+      "headers": {
+       "X-RateLimit-Limit": {
+        "description": "Requests a minute for each IP address.",
+        "schema": {
+         "type": "integer"
+        }
+       },
+       "X-RateLimit-Remaining": {
+        "description": "Requests you can send right now.",
+        "schema": {
+         "type": "integer"
+        }
+       },
+       "X-RateLimit-Reset": {
+        "description": "Seconds until the full allowance is back.",
+        "schema": {
+         "type": "integer"
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SearchAnswer"
+        }
+       }
+      }
+     },
+     "304": {
+      "description": "Nothing changed since the ETag you sent in If-None-Match."
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "429": {
+      "$ref": "#/components/responses/TooManyRequests"
+     },
+     "503": {
+      "$ref": "#/components/responses/Unavailable"
+     }
+    },
+    "x-examples": [
+     "/resorts/search?near=Tokyo&radius_km=200&skill_level=beginner&min_longest_easy_run_km=2&sort=longest_easy_run&limit=5",
+     "/resorts/search?region=europe&min_snow_7d_cm=1&sort=snow_7d&include=weather&limit=5",
+     "/resorts/search?country=US,CA&pass=ikon&sort=vertical&include=passes&limit=5"
+    ]
+   }
+  },
+  "/resorts/{slug}": {
+   "get": {
+    "operationId": "getResort",
+    "tags": [
+     "Resorts"
+    ],
+    "summary": "One resort",
+    "description": "Everything we have on one resort: runs by grade, longest runs, forecast, snow history, passes, season, transfers, guides and photos.\n\nExample: https://worldskimap.com/api/v1/resorts/niseko-united",
+    "parameters": [
+     {
+      "name": "slug",
+      "in": "path",
+      "required": true,
+      "description": "Slug from a search. Encode letters outside ASCII.",
+      "schema": {
+       "type": "string"
+      },
+      "example": "niseko-united"
+     },
+     {
+      "name": "lang",
+      "in": "query",
+      "required": false,
+      "description": "Language of names and links. A name without a translation stays as it is. For agents: Use the language of the person you answer.",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "en",
+        "zh-tw",
+        "zh-cn",
+        "ko",
+        "ja",
+        "de",
+        "fr",
+        "it",
+        "pl",
+        "es",
+        "nl",
+        "sv",
+        "cs",
+        "nb",
+        "da",
+        "fi",
+        "sk",
+        "hu",
+        "pt"
+       ],
+       "default": "en"
+      },
+      "example": "ja",
+      "x-group": "Sorting and output",
+      "x-summary": "Language of names and links. A name without a translation stays as it is.",
+      "x-agents": "Use the language of the person you answer."
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "The answer.",
+      "headers": {
+       "X-RateLimit-Limit": {
+        "description": "Requests a minute for each IP address.",
+        "schema": {
+         "type": "integer"
+        }
+       },
+       "X-RateLimit-Remaining": {
+        "description": "Requests you can send right now.",
+        "schema": {
+         "type": "integer"
+        }
+       },
+       "X-RateLimit-Reset": {
+        "description": "Seconds until the full allowance is back.",
+        "schema": {
+         "type": "integer"
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Resort"
+        }
+       }
+      }
+     },
+     "304": {
+      "description": "Nothing changed since the ETag you sent in If-None-Match."
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "429": {
+      "$ref": "#/components/responses/TooManyRequests"
+     },
+     "503": {
+      "$ref": "#/components/responses/Unavailable"
+     }
+    },
+    "x-examples": [
+     "/resorts/niseko-united"
+    ]
+   }
+  },
+  "/places/search": {
+   "get": {
+    "operationId": "searchPlaces",
+    "tags": [
+     "Places"
+    ],
+    "summary": "Find a place",
+    "description": "Look up a town or region, to tell apart places with the same name. The most populous come first.\n\nExample: https://worldskimap.com/api/v1/places/search?q=Geneva",
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "required": true,
+      "description": "Name of a town, province or state, or its beginning, in any of the 19 languages. Add a country after a comma to narrow it down.",
+      "schema": {
+       "type": "string",
+       "maxLength": 100
+      },
+      "example": "Geneva"
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "description": "Places in the answer.",
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 20,
+       "default": 8
+      }
+     },
+     {
+      "name": "lang",
+      "in": "query",
+      "required": false,
+      "description": "Language of names and links. A name without a translation stays as it is. For agents: Use the language of the person you answer.",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "en",
+        "zh-tw",
+        "zh-cn",
+        "ko",
+        "ja",
+        "de",
+        "fr",
+        "it",
+        "pl",
+        "es",
+        "nl",
+        "sv",
+        "cs",
+        "nb",
+        "da",
+        "fi",
+        "sk",
+        "hu",
+        "pt"
+       ],
+       "default": "en"
+      },
+      "example": "ja",
+      "x-group": "Sorting and output",
+      "x-summary": "Language of names and links. A name without a translation stays as it is.",
+      "x-agents": "Use the language of the person you answer."
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "The answer.",
+      "headers": {
+       "X-RateLimit-Limit": {
+        "description": "Requests a minute for each IP address.",
+        "schema": {
+         "type": "integer"
+        }
+       },
+       "X-RateLimit-Remaining": {
+        "description": "Requests you can send right now.",
+        "schema": {
+         "type": "integer"
+        }
+       },
+       "X-RateLimit-Reset": {
+        "description": "Seconds until the full allowance is back.",
+        "schema": {
+         "type": "integer"
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PlacesAnswer"
+        }
+       }
+      }
+     },
+     "304": {
+      "description": "Nothing changed since the ETag you sent in If-None-Match."
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "429": {
+      "$ref": "#/components/responses/TooManyRequests"
+     },
+     "503": {
+      "$ref": "#/components/responses/Unavailable"
+     }
+    },
+    "x-examples": [
+     "/places/search?q=Geneva"
+    ]
+   }
+  },
+  "/resorts/compare": {
+   "get": {
+    "operationId": "compareResorts",
+    "tags": [
+     "Resorts"
+    ],
+    "summary": "Compare resorts",
+    "description": "Two to four resorts side by side, never more than four in one request.\n\nExample: https://worldskimap.com/api/v1/resorts/compare?slugs=niseko-united,rusutsu,furano",
+    "parameters": [
+     {
+      "name": "slugs",
+      "in": "query",
+      "required": true,
+      "description": "Two to four resort slugs, separated by commas. For agents: Find slugs with /resorts/search?q=.",
+      "schema": {
+       "type": "string",
+       "maxLength": 700
+      },
+      "example": "niseko-united,rusutsu,furano",
+      "x-summary": "Two to four resort slugs, separated by commas.",
+      "x-agents": "Find slugs with /resorts/search?q=."
+     },
+     {
+      "name": "lang",
+      "in": "query",
+      "required": false,
+      "description": "Language of names and links. A name without a translation stays as it is. For agents: Use the language of the person you answer.",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "en",
+        "zh-tw",
+        "zh-cn",
+        "ko",
+        "ja",
+        "de",
+        "fr",
+        "it",
+        "pl",
+        "es",
+        "nl",
+        "sv",
+        "cs",
+        "nb",
+        "da",
+        "fi",
+        "sk",
+        "hu",
+        "pt"
+       ],
+       "default": "en"
+      },
+      "example": "ja",
+      "x-group": "Sorting and output",
+      "x-summary": "Language of names and links. A name without a translation stays as it is.",
+      "x-agents": "Use the language of the person you answer."
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "The answer.",
+      "headers": {
+       "X-RateLimit-Limit": {
+        "description": "Requests a minute for each IP address.",
+        "schema": {
+         "type": "integer"
+        }
+       },
+       "X-RateLimit-Remaining": {
+        "description": "Requests you can send right now.",
+        "schema": {
+         "type": "integer"
+        }
+       },
+       "X-RateLimit-Reset": {
+        "description": "Seconds until the full allowance is back.",
+        "schema": {
+         "type": "integer"
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CompareAnswer"
+        }
+       }
+      }
+     },
+     "304": {
+      "description": "Nothing changed since the ETag you sent in If-None-Match."
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "429": {
+      "$ref": "#/components/responses/TooManyRequests"
+     },
+     "503": {
+      "$ref": "#/components/responses/Unavailable"
+     }
+    },
+    "x-examples": [
+     "/resorts/compare?slugs=niseko-united,rusutsu,furano"
+    ]
+   }
+  },
+  "/tools/pass-calculator": {
+   "get": {
+    "operationId": "calculatePasses",
+    "tags": [
+     "Tools"
+    ],
+    "summary": "Pass or day tickets",
+    "description": "What a trip costs on each season pass and with day tickets, with shared days, blackout dates and discounts. Write each stay as slug:days, for example trips=niseko-united:4,rusutsu:3 for four days in Niseko and three in Rusutsu.\n\nExample: https://worldskimap.com/api/v1/tools/pass-calculator?trips=niseko-united:4,rusutsu:3",
+    "parameters": [
+     {
+      "name": "trips",
+      "in": "query",
+      "required": true,
+      "description": "One to four stays, separated by commas, each slug:days:peak_days:day_ticket_usd. Only slug and days are needed. peak_days is the number of days on blackout dates (0 when left out). day_ticket_usd is needed where we know no price. For agents: Prices are known for the 27 flagship resorts. For others ask for the price of a day ticket and never leave it at zero.",
+      "schema": {
+       "type": "string",
+       "maxLength": 900
+      },
+      "example": "niseko-united:4,rusutsu:3",
+      "x-summary": "One to four stays, separated by commas, each slug:days:peak_days:day_ticket_usd. Only slug and days are needed. peak_days is the number of days on blackout dates (0 when left out). day_ticket_usd is needed where we know no price.",
+      "x-agents": "Prices are known for the 27 flagship resorts. For others ask for the price of a day ticket and never leave it at zero."
+     },
+     {
+      "name": "lang",
+      "in": "query",
+      "required": false,
+      "description": "Language of names and links. A name without a translation stays as it is. For agents: Use the language of the person you answer.",
+      "schema": {
+       "type": "string",
+       "enum": [
+        "en",
+        "zh-tw",
+        "zh-cn",
+        "ko",
+        "ja",
+        "de",
+        "fr",
+        "it",
+        "pl",
+        "es",
+        "nl",
+        "sv",
+        "cs",
+        "nb",
+        "da",
+        "fi",
+        "sk",
+        "hu",
+        "pt"
+       ],
+       "default": "en"
+      },
+      "example": "ja",
+      "x-group": "Sorting and output",
+      "x-summary": "Language of names and links. A name without a translation stays as it is.",
+      "x-agents": "Use the language of the person you answer."
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "The answer.",
+      "headers": {
+       "X-RateLimit-Limit": {
+        "description": "Requests a minute for each IP address.",
+        "schema": {
+         "type": "integer"
+        }
+       },
+       "X-RateLimit-Remaining": {
+        "description": "Requests you can send right now.",
+        "schema": {
+         "type": "integer"
+        }
+       },
+       "X-RateLimit-Reset": {
+        "description": "Seconds until the full allowance is back.",
+        "schema": {
+         "type": "integer"
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PassAnswer"
+        }
+       }
+      }
+     },
+     "304": {
+      "description": "Nothing changed since the ETag you sent in If-None-Match."
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "429": {
+      "$ref": "#/components/responses/TooManyRequests"
+     },
+     "503": {
+      "$ref": "#/components/responses/Unavailable"
+     }
+    },
+    "x-examples": [
+     "/tools/pass-calculator?trips=niseko-united:4,rusutsu:3"
+    ]
+   }
+  }
+ },
+ "components": {
+  "schemas": {
+   "Error": {
+    "type": "object",
+    "required": [
+     "error",
+     "docs"
+    ],
+    "properties": {
+     "error": {
+      "type": "object",
+      "required": [
+       "code",
+       "message",
+       "parameter"
+      ],
+      "properties": {
+       "code": {
+        "type": "string",
+        "description": "Stable, for programs."
+       },
+       "message": {
+        "type": "string",
+        "description": "For people."
+       },
+       "parameter": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "description": "The parameter to correct."
+       },
+       "allowed": {
+        "type": "array",
+        "description": "Values or names that work.",
+        "items": {
+         "type": "string"
+        }
+       },
+       "did_you_mean": {
+        "type": "array",
+        "description": "Close matches.",
+        "items": {
+         "type": "string"
+        }
+       },
+       "endpoints": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     "docs": {
+      "type": "string"
+     }
+    }
+   },
+   "DataCoverage": {
+    "type": "object",
+    "description": "Says, field by field, whether there is data for this resort. Where a field is false, tell the reader there is no data. Do not estimate.",
+    "required": [
+     "runs",
+     "run_grades",
+     "longest_run",
+     "longest_easy_run",
+     "weather",
+     "daily_forecast",
+     "month_snow",
+     "passes",
+     "day_ticket",
+     "season",
+     "transit",
+     "guides",
+     "videos",
+     "photos"
+    ],
+    "properties": {
+     "runs": {
+      "type": "boolean"
+     },
+     "run_grades": {
+      "type": "boolean"
+     },
+     "longest_run": {
+      "type": "boolean"
+     },
+     "longest_easy_run": {
+      "type": "boolean"
+     },
+     "weather": {
+      "type": "boolean"
+     },
+     "daily_forecast": {
+      "type": "boolean"
+     },
+     "month_snow": {
+      "type": "boolean"
+     },
+     "passes": {
+      "type": "boolean"
+     },
+     "day_ticket": {
+      "type": "boolean"
+     },
+     "season": {
+      "type": "boolean"
+     },
+     "transit": {
+      "type": "boolean"
+     },
+     "guides": {
+      "type": "boolean"
+     },
+     "videos": {
+      "type": "boolean"
+     },
+     "photos": {
+      "type": "boolean"
+     }
+    }
+   },
+   "Urls": {
+    "type": "object",
+    "description": "Links to show.",
+    "required": [
+     "detail",
+     "map_3d",
+     "official",
+     "tickets"
+    ],
+    "properties": {
+     "detail": {
+      "type": "string",
+      "description": "Page of the resort."
+     },
+     "map_3d": {
+      "type": "string",
+      "description": "The resort on the 3D map. Link it in your answer."
+     },
+     "official": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "Site of the resort."
+     },
+     "tickets": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "Where the resort sells day tickets."
+     }
+    }
+   },
+   "Weather": {
+    "type": [
+     "object",
+     "null"
+    ],
+    "description": "Forecast of a global model on a grid of a quarter degree. Not a snow report, not the depth of the snow and not a sign that lifts run.",
+    "required": [
+     "source",
+     "run_time_utc",
+     "valid_from_utc",
+     "snow_24h_cm",
+     "snow_3d_cm",
+     "snow_7d_cm",
+     "temp_c"
+    ],
+    "properties": {
+     "source": {
+      "type": "string"
+     },
+     "run_time_utc": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "valid_from_utc": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "snow_24h_cm": {
+      "type": [
+       "number",
+       "null"
+      ],
+      "description": "New snow forecast from valid_from_utc on."
+     },
+     "snow_3d_cm": {
+      "type": [
+       "number",
+       "null"
+      ],
+      "description": "150 means 150 cm or more."
+     },
+     "snow_7d_cm": {
+      "type": [
+       "number",
+       "null"
+      ],
+      "description": "150 means 150 cm or more: the scale of the forecast ends there."
+     },
+     "temp_c": {
+      "type": [
+       "integer",
+       "null"
+      ],
+      "description": "Average of the next 24 hours halfway up the mountain."
+     }
+    }
+   },
+   "MonthSnow": {
+    "type": [
+     "object",
+     "null"
+    ],
+    "description": "Average of 2002 to 2021, ERA5.",
+    "required": [
+     "month",
+     "daily_avg_cm",
+     "monthly_total_cm",
+     "source"
+    ],
+    "properties": {
+     "month": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 12
+     },
+     "daily_avg_cm": {
+      "type": "number",
+      "description": "Average new snow a day."
+     },
+     "monthly_total_cm": {
+      "type": "integer",
+      "description": "daily_avg_cm times the days of the month (28 for February)."
+     },
+     "source": {
+      "type": "string"
+     }
+    }
+   },
+   "PassAccess": {
+    "type": "object",
+    "required": [
+     "pass",
+     "product",
+     "name",
+     "price_usd",
+     "on_sale",
+     "access",
+     "days",
+     "consecutive",
+     "shared_days",
+     "reservation",
+     "condition",
+     "discount_pct",
+     "extra_day_discount_pct",
+     "blackout_dates",
+     "blackout_dates_pending",
+     "open_only"
+    ],
+    "properties": {
+     "pass": {
+      "type": "string",
+      "enum": [
+       "epic",
+       "ikon",
+       "indy",
+       "mountain_collective"
+      ]
+     },
+     "product": {
+      "type": "string",
+      "enum": [
+       "epic",
+       "epic_local",
+       "ikon",
+       "ikon_base",
+       "mountain_collective",
+       "indy",
+       "indy_plus"
+      ]
+     },
+     "name": {
+      "type": "string"
+     },
+     "price_usd": {
+      "type": "number",
+      "description": "Adult price."
+     },
+     "on_sale": {
+      "type": "boolean",
+      "description": "Whether it can still be bought for this season."
+     },
+     "access": {
+      "type": "string",
+      "description": "discount_only: no free days, only cheaper tickets.",
+      "enum": [
+       "unlimited",
+       "limited",
+       "discount_only",
+       "closed"
+      ]
+     },
+     "days": {
+      "type": [
+       "integer",
+       "null"
+      ],
+      "description": "Days included. null with unlimited."
+     },
+     "consecutive": {
+      "type": "boolean",
+      "description": "The days must follow each other."
+     },
+     "shared_days": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "Resorts with the same key share these days."
+     },
+     "reservation": {
+      "type": "boolean"
+     },
+     "condition": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "lodging: only with a stay at a partner. snowmass-only: only that mountain. day-pass-4-plus: only with four days or more."
+     },
+     "discount_pct": {
+      "type": [
+       "integer",
+       "null"
+      ]
+     },
+     "extra_day_discount_pct": {
+      "type": [
+       "integer",
+       "null"
+      ],
+      "description": "Off the day ticket once the days are used."
+     },
+     "blackout_dates": {
+      "type": "array",
+      "description": "First and last day of each period when the pass does not work.",
+      "items": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "format": "date"
+       },
+       "minItems": 2,
+       "maxItems": 2
+      }
+     },
+     "blackout_dates_pending": {
+      "type": "boolean",
+      "description": "There are such days, not yet published."
+     },
+     "open_only": {
+      "type": [
+       "array",
+       "null"
+      ],
+      "description": "The pass works only between these two days.",
+      "items": {
+       "type": "string",
+       "format": "date"
+      }
+     }
+    }
+   },
+   "Transit": {
+    "type": [
+     "object",
+     "null"
+    ],
+    "description": "Flagship resorts only.",
+    "required": [
+     "airports",
+     "rail",
+     "local",
+     "car_free_friendly"
+    ],
+    "properties": {
+     "airports": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "required": [
+        "code",
+        "name",
+        "distance_km",
+        "transfer_min",
+        "modes"
+       ],
+       "properties": {
+        "code": {
+         "type": "string"
+        },
+        "name": {
+         "type": "string"
+        },
+        "distance_km": {
+         "type": [
+          "number",
+          "null"
+         ]
+        },
+        "transfer_min": {
+         "type": [
+          "number",
+          "null"
+         ]
+        },
+        "modes": {
+         "type": "array",
+         "items": {
+          "type": "string"
+         }
+        }
+       }
+      }
+     },
+     "rail": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "local": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "car_free_friendly": {
+      "type": [
+       "boolean",
+       "null"
+      ]
+     }
+    }
+   },
+   "ResortSummary": {
+    "type": "object",
+    "description": "One result. Blocks appear when you ask for them with include or filter by them.",
+    "required": [
+     "slug",
+     "name",
+     "country_code",
+     "country",
+     "region",
+     "lat",
+     "lon",
+     "tier",
+     "base_elevation_m",
+     "summit_elevation_m",
+     "vertical_drop_m",
+     "lifts",
+     "runs",
+     "pistes_km",
+     "easy_runs",
+     "easy_pct",
+     "intermediate_pct",
+     "advanced_pct",
+     "longest_run_km",
+     "longest_run_name",
+     "longest_easy_run_km",
+     "longest_easy_run_name",
+     "has_night_skiing",
+     "has_snowpark",
+     "has_3d_game",
+     "passes",
+     "adult_day_ticket_usd",
+     "data_coverage",
+     "urls",
+     "attribution"
+    ],
+    "properties": {
+     "slug": {
+      "type": "string",
+      "description": "Key of the resort in every address."
+     },
+     "name": {
+      "type": "string",
+      "description": "Name in the language you asked for, where there is one."
+     },
+     "country_code": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "ISO 3166-1 alpha-2."
+     },
+     "country": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "Name of the country."
+     },
+     "region": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "State, province or region."
+     },
+     "lat": {
+      "type": "number",
+      "description": "WGS 84."
+     },
+     "lon": {
+      "type": "number",
+      "description": "WGS 84."
+     },
+     "tier": {
+      "type": "string",
+      "description": "flagship: one of the 27 resorts with checked prices, seasons and transfers.",
+      "enum": [
+       "flagship",
+       "standard"
+      ]
+     },
+     "base_elevation_m": {
+      "type": [
+       "integer",
+       "null"
+      ],
+      "description": "Lowest point, metres above sea level."
+     },
+     "summit_elevation_m": {
+      "type": [
+       "integer",
+       "null"
+      ],
+      "description": "Highest point, metres above sea level."
+     },
+     "vertical_drop_m": {
+      "type": [
+       "integer",
+       "null"
+      ],
+      "description": "Summit minus base, metres."
+     },
+     "lifts": {
+      "type": [
+       "integer",
+       "null"
+      ],
+      "description": "Lifts mapped in OpenStreetMap."
+     },
+     "runs": {
+      "type": [
+       "integer",
+       "null"
+      ],
+      "description": "Operating downhill runs mapped in OpenStreetMap. Pieces of one name count once, so the number can differ from the one the resort gives."
+     },
+     "pistes_km": {
+      "type": [
+       "number",
+       "null"
+      ],
+      "description": "Total length of pistes."
+     },
+     "easy_runs": {
+      "type": [
+       "integer",
+       "null"
+      ],
+      "description": "Novice and easy runs."
+     },
+     "easy_pct": {
+      "type": [
+       "integer",
+       "null"
+      ],
+      "description": "Share of the runs with a known grade."
+     },
+     "intermediate_pct": {
+      "type": [
+       "integer",
+       "null"
+      ],
+      "description": "Share of intermediate runs."
+     },
+     "advanced_pct": {
+      "type": [
+       "integer",
+       "null"
+      ],
+      "description": "Advanced and expert."
+     },
+     "longest_run_km": {
+      "type": [
+       "number",
+       "null"
+      ],
+      "description": "The longest continuous run of one name in OpenStreetMap, freeride left out. Not a figure of the resort."
+     },
+     "longest_run_name": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "null when OpenStreetMap has no name for it, or only the name of a road."
+     },
+     "longest_easy_run_km": {
+      "type": [
+       "number",
+       "null"
+      ],
+      "description": "The same, from novice and easy runs alone."
+     },
+     "longest_easy_run_name": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "null when OpenStreetMap has no name for it, or only the name of a road."
+     },
+     "has_night_skiing": {
+      "type": [
+       "boolean",
+       "null"
+      ],
+      "description": "true or null. null means no record, not no."
+     },
+     "has_snowpark": {
+      "type": [
+       "boolean",
+       "null"
+      ],
+      "description": "true or null. null means no record, not no."
+     },
+     "has_3d_game": {
+      "type": "boolean",
+      "description": "Its runs can be skied in 3D on the site."
+     },
+     "passes": {
+      "type": "array",
+      "description": "Season passes that include the resort. Empty: on none of the four.",
+      "items": {
+       "type": "string",
+       "enum": [
+        "epic",
+        "ikon",
+        "indy",
+        "mountain_collective"
+       ]
+      }
+     },
+     "adult_day_ticket_usd": {
+      "type": [
+       "number",
+       "null"
+      ],
+      "description": "Checked price of one adult day. Flagship resorts only."
+     },
+     "data_coverage": {
+      "$ref": "#/components/schemas/DataCoverage"
+     },
+     "urls": {
+      "$ref": "#/components/schemas/Urls"
+     },
+     "attribution": {
+      "type": "string",
+      "description": "Credit to show with the data."
+     },
+     "distance_km": {
+      "type": "number",
+      "description": "Straight line from the centre of the search. Not a driving distance."
+     },
+     "month_snow": {
+      "$ref": "#/components/schemas/MonthSnow"
+     },
+     "weather": {
+      "$ref": "#/components/schemas/Weather"
+     },
+     "pass_access": {
+      "type": "array",
+      "description": "One entry for each pass product that includes the resort.",
+      "items": {
+       "$ref": "#/components/schemas/PassAccess"
+      }
+     },
+     "runs_breakdown": {
+      "type": [
+       "object",
+       "null"
+      ],
+      "description": "Runs by grade.",
+      "required": [
+       "novice",
+       "easy",
+       "intermediate",
+       "advanced",
+       "expert",
+       "freeride",
+       "unknown"
+      ],
+      "properties": {
+       "novice": {
+        "type": "integer"
+       },
+       "easy": {
+        "type": "integer"
+       },
+       "intermediate": {
+        "type": "integer"
+       },
+       "advanced": {
+        "type": "integer"
+       },
+       "expert": {
+        "type": "integer"
+       },
+       "freeride": {
+        "type": "integer"
+       },
+       "unknown": {
+        "type": "integer"
+       }
+      }
+     },
+     "transit": {
+      "$ref": "#/components/schemas/Transit"
+     },
+     "guides": {
+      "type": "array",
+      "description": "Guides on other sites. Links only.",
+      "items": {
+       "type": "object",
+       "required": [
+        "title",
+        "url",
+        "site",
+        "lang"
+       ],
+       "properties": {
+        "title": {
+         "type": "string"
+        },
+        "url": {
+         "type": "string"
+        },
+        "site": {
+         "type": [
+          "string",
+          "null"
+         ]
+        },
+        "lang": {
+         "type": [
+          "string",
+          "null"
+         ]
+        }
+       }
+      }
+     },
+     "videos": {
+      "type": "array",
+      "description": "Videos on YouTube. Links only.",
+      "items": {
+       "type": "object",
+       "required": [
+        "title",
+        "url",
+        "author",
+        "lang",
+        "duration"
+       ],
+       "properties": {
+        "title": {
+         "type": "string"
+        },
+        "url": {
+         "type": "string"
+        },
+        "author": {
+         "type": [
+          "string",
+          "null"
+         ]
+        },
+        "lang": {
+         "type": [
+          "string",
+          "null"
+         ]
+        },
+        "duration": {
+         "type": [
+          "string",
+          "null"
+         ]
+        }
+       }
+      }
+     },
+     "photos": {
+      "type": "array",
+      "description": "Photos under free licences. Each has its own licence: name the author and link it.",
+      "items": {
+       "type": "object",
+       "required": [
+        "url",
+        "caption",
+        "author",
+        "license",
+        "license_url",
+        "source"
+       ],
+       "properties": {
+        "url": {
+         "type": "string"
+        },
+        "caption": {
+         "type": [
+          "string",
+          "null"
+         ]
+        },
+        "author": {
+         "type": [
+          "string",
+          "null"
+         ]
+        },
+        "license": {
+         "type": [
+          "string",
+          "null"
+         ]
+        },
+        "license_url": {
+         "type": [
+          "string",
+          "null"
+         ]
+        },
+        "source": {
+         "type": [
+          "string",
+          "null"
+         ]
+        }
+       }
+      }
+     }
+    }
+   },
+   "Resort": {
+    "type": "object",
+    "required": [
+     "slug",
+     "name",
+     "country_code",
+     "country",
+     "region",
+     "lat",
+     "lon",
+     "tier",
+     "base_elevation_m",
+     "summit_elevation_m",
+     "vertical_drop_m",
+     "lifts",
+     "runs",
+     "pistes_km",
+     "easy_runs",
+     "easy_pct",
+     "intermediate_pct",
+     "advanced_pct",
+     "longest_run_km",
+     "longest_run_name",
+     "longest_easy_run_km",
+     "longest_easy_run_name",
+     "has_night_skiing",
+     "has_snowpark",
+     "has_3d_game",
+     "passes",
+     "adult_day_ticket_usd",
+     "mid_elevation_m",
+     "longest_runs",
+     "weather",
+     "pass_access",
+     "runs_breakdown",
+     "transit",
+     "guides",
+     "videos",
+     "photos",
+     "daily_forecast",
+     "snow_history",
+     "season",
+     "nearby",
+     "data_coverage",
+     "urls",
+     "attribution",
+     "sources",
+     "osm_snapshot"
+    ],
+    "properties": {
+     "slug": {
+      "type": "string",
+      "description": "Key of the resort in every address."
+     },
+     "name": {
+      "type": "string",
+      "description": "Name in the language you asked for, where there is one."
+     },
+     "country_code": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "ISO 3166-1 alpha-2."
+     },
+     "country": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "Name of the country."
+     },
+     "region": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "State, province or region."
+     },
+     "lat": {
+      "type": "number",
+      "description": "WGS 84."
+     },
+     "lon": {
+      "type": "number",
+      "description": "WGS 84."
+     },
+     "tier": {
+      "type": "string",
+      "description": "flagship: one of the 27 resorts with checked prices, seasons and transfers.",
+      "enum": [
+       "flagship",
+       "standard"
+      ]
+     },
+     "base_elevation_m": {
+      "type": [
+       "integer",
+       "null"
+      ],
+      "description": "Lowest point, metres above sea level."
+     },
+     "summit_elevation_m": {
+      "type": [
+       "integer",
+       "null"
+      ],
+      "description": "Highest point, metres above sea level."
+     },
+     "vertical_drop_m": {
+      "type": [
+       "integer",
+       "null"
+      ],
+      "description": "Summit minus base, metres."
+     },
+     "lifts": {
+      "type": [
+       "integer",
+       "null"
+      ],
+      "description": "Lifts mapped in OpenStreetMap."
+     },
+     "runs": {
+      "type": [
+       "integer",
+       "null"
+      ],
+      "description": "Operating downhill runs mapped in OpenStreetMap. Pieces of one name count once, so the number can differ from the one the resort gives."
+     },
+     "pistes_km": {
+      "type": [
+       "number",
+       "null"
+      ],
+      "description": "Total length of pistes."
+     },
+     "easy_runs": {
+      "type": [
+       "integer",
+       "null"
+      ],
+      "description": "Novice and easy runs."
+     },
+     "easy_pct": {
+      "type": [
+       "integer",
+       "null"
+      ],
+      "description": "Share of the runs with a known grade."
+     },
+     "intermediate_pct": {
+      "type": [
+       "integer",
+       "null"
+      ],
+      "description": "Share of intermediate runs."
+     },
+     "advanced_pct": {
+      "type": [
+       "integer",
+       "null"
+      ],
+      "description": "Advanced and expert."
+     },
+     "longest_run_km": {
+      "type": [
+       "number",
+       "null"
+      ],
+      "description": "The longest continuous run of one name in OpenStreetMap, freeride left out. Not a figure of the resort."
+     },
+     "longest_run_name": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "null when OpenStreetMap has no name for it, or only the name of a road."
+     },
+     "longest_easy_run_km": {
+      "type": [
+       "number",
+       "null"
+      ],
+      "description": "The same, from novice and easy runs alone."
+     },
+     "longest_easy_run_name": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "null when OpenStreetMap has no name for it, or only the name of a road."
+     },
+     "has_night_skiing": {
+      "type": [
+       "boolean",
+       "null"
+      ],
+      "description": "true or null. null means no record, not no."
+     },
+     "has_snowpark": {
+      "type": [
+       "boolean",
+       "null"
+      ],
+      "description": "true or null. null means no record, not no."
+     },
+     "has_3d_game": {
+      "type": "boolean",
+      "description": "Its runs can be skied in 3D on the site."
+     },
+     "passes": {
+      "type": "array",
+      "description": "Season passes that include the resort. Empty: on none of the four.",
+      "items": {
+       "type": "string",
+       "enum": [
+        "epic",
+        "ikon",
+        "indy",
+        "mountain_collective"
+       ]
+      }
+     },
+     "adult_day_ticket_usd": {
+      "type": [
+       "number",
+       "null"
+      ],
+      "description": "Checked price of one adult day. Flagship resorts only."
+     },
+     "mid_elevation_m": {
+      "type": [
+       "integer",
+       "null"
+      ],
+      "description": "Halfway between base and summit, the height of temp_c."
+     },
+     "longest_runs": {
+      "type": "object",
+      "description": "The longest run of each grade, with name and length.",
+      "required": [
+       "longest",
+       "easy",
+       "intermediate",
+       "advanced",
+       "definition"
+      ],
+      "properties": {
+       "longest": {
+        "type": [
+         "object",
+         "null"
+        ],
+        "required": [
+         "km",
+         "name",
+         "pieces"
+        ],
+        "properties": {
+         "km": {
+          "type": "number"
+         },
+         "name": {
+          "type": [
+           "string",
+           "null"
+          ],
+          "description": "null when OpenStreetMap has no name for it, or only the name of a road."
+         },
+         "pieces": {
+          "type": "integer",
+          "description": "Pieces of the map that were joined."
+         }
+        }
+       },
+       "easy": {
+        "type": [
+         "object",
+         "null"
+        ],
+        "required": [
+         "km",
+         "name",
+         "pieces"
+        ],
+        "properties": {
+         "km": {
+          "type": "number"
+         },
+         "name": {
+          "type": [
+           "string",
+           "null"
+          ],
+          "description": "null when OpenStreetMap has no name for it, or only the name of a road."
+         },
+         "pieces": {
+          "type": "integer",
+          "description": "Pieces of the map that were joined."
+         }
+        }
+       },
+       "intermediate": {
+        "type": [
+         "object",
+         "null"
+        ],
+        "required": [
+         "km",
+         "name",
+         "pieces"
+        ],
+        "properties": {
+         "km": {
+          "type": "number"
+         },
+         "name": {
+          "type": [
+           "string",
+           "null"
+          ],
+          "description": "null when OpenStreetMap has no name for it, or only the name of a road."
+         },
+         "pieces": {
+          "type": "integer",
+          "description": "Pieces of the map that were joined."
+         }
+        }
+       },
+       "advanced": {
+        "type": [
+         "object",
+         "null"
+        ],
+        "required": [
+         "km",
+         "name",
+         "pieces"
+        ],
+        "properties": {
+         "km": {
+          "type": "number"
+         },
+         "name": {
+          "type": [
+           "string",
+           "null"
+          ],
+          "description": "null when OpenStreetMap has no name for it, or only the name of a road."
+         },
+         "pieces": {
+          "type": "integer",
+          "description": "Pieces of the map that were joined."
+         }
+        }
+       },
+       "definition": {
+        "type": "string",
+        "description": "How the length is measured."
+       }
+      }
+     },
+     "weather": {
+      "$ref": "#/components/schemas/Weather"
+     },
+     "pass_access": {
+      "type": "array",
+      "description": "One entry for each pass product that includes the resort.",
+      "items": {
+       "$ref": "#/components/schemas/PassAccess"
+      }
+     },
+     "runs_breakdown": {
+      "type": [
+       "object",
+       "null"
+      ],
+      "description": "Runs by grade.",
+      "required": [
+       "novice",
+       "easy",
+       "intermediate",
+       "advanced",
+       "expert",
+       "freeride",
+       "unknown"
+      ],
+      "properties": {
+       "novice": {
+        "type": "integer"
+       },
+       "easy": {
+        "type": "integer"
+       },
+       "intermediate": {
+        "type": "integer"
+       },
+       "advanced": {
+        "type": "integer"
+       },
+       "expert": {
+        "type": "integer"
+       },
+       "freeride": {
+        "type": "integer"
+       },
+       "unknown": {
+        "type": "integer"
+       }
+      }
+     },
+     "transit": {
+      "$ref": "#/components/schemas/Transit"
+     },
+     "guides": {
+      "type": "array",
+      "description": "Guides on other sites. Links only.",
+      "items": {
+       "type": "object",
+       "required": [
+        "title",
+        "url",
+        "site",
+        "lang"
+       ],
+       "properties": {
+        "title": {
+         "type": "string"
+        },
+        "url": {
+         "type": "string"
+        },
+        "site": {
+         "type": [
+          "string",
+          "null"
+         ]
+        },
+        "lang": {
+         "type": [
+          "string",
+          "null"
+         ]
+        }
+       }
+      }
+     },
+     "videos": {
+      "type": "array",
+      "description": "Videos on YouTube. Links only.",
+      "items": {
+       "type": "object",
+       "required": [
+        "title",
+        "url",
+        "author",
+        "lang",
+        "duration"
+       ],
+       "properties": {
+        "title": {
+         "type": "string"
+        },
+        "url": {
+         "type": "string"
+        },
+        "author": {
+         "type": [
+          "string",
+          "null"
+         ]
+        },
+        "lang": {
+         "type": [
+          "string",
+          "null"
+         ]
+        },
+        "duration": {
+         "type": [
+          "string",
+          "null"
+         ]
+        }
+       }
+      }
+     },
+     "photos": {
+      "type": "array",
+      "description": "Photos under free licences. Each has its own licence: name the author and link it.",
+      "items": {
+       "type": "object",
+       "required": [
+        "url",
+        "caption",
+        "author",
+        "license",
+        "license_url",
+        "source"
+       ],
+       "properties": {
+        "url": {
+         "type": "string"
+        },
+        "caption": {
+         "type": [
+          "string",
+          "null"
+         ]
+        },
+        "author": {
+         "type": [
+          "string",
+          "null"
+         ]
+        },
+        "license": {
+         "type": [
+          "string",
+          "null"
+         ]
+        },
+        "license_url": {
+         "type": [
+          "string",
+          "null"
+         ]
+        },
+        "source": {
+         "type": [
+          "string",
+          "null"
+         ]
+        }
+       }
+      }
+     },
+     "daily_forecast": {
+      "type": [
+       "object",
+       "null"
+      ],
+      "description": "Day by day, for 1,420 resorts. Temperatures for flagship resorts only.",
+      "required": [
+       "source",
+       "generated_at_utc",
+       "time_zone",
+       "days"
+      ],
+      "properties": {
+       "source": {
+        "type": "string"
+       },
+       "generated_at_utc": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "time_zone": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "days": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "required": [
+          "date",
+          "snow_cm",
+          "summit_temp_min_c",
+          "summit_temp_max_c",
+          "base_temp_min_c",
+          "base_temp_max_c"
+         ],
+         "properties": {
+          "date": {
+           "type": "string",
+           "format": "date"
+          },
+          "snow_cm": {
+           "type": [
+            "number",
+            "null"
+           ]
+          },
+          "summit_temp_min_c": {
+           "type": [
+            "number",
+            "null"
+           ]
+          },
+          "summit_temp_max_c": {
+           "type": [
+            "number",
+            "null"
+           ]
+          },
+          "base_temp_min_c": {
+           "type": [
+            "number",
+            "null"
+           ]
+          },
+          "base_temp_max_c": {
+           "type": [
+            "number",
+            "null"
+           ]
+          }
+         }
+        }
+       }
+      }
+     },
+     "snow_history": {
+      "type": [
+       "object",
+       "null"
+      ],
+      "description": "Twelve months, for 1,420 resorts.",
+      "required": [
+       "source",
+       "months"
+      ],
+      "properties": {
+       "source": {
+        "type": "string"
+       },
+       "months": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "required": [
+          "month",
+          "daily_avg_cm",
+          "monthly_total_cm"
+         ],
+         "properties": {
+          "month": {
+           "type": "integer",
+           "minimum": 1,
+           "maximum": 12
+          },
+          "daily_avg_cm": {
+           "type": "number",
+           "description": "Average new snow a day."
+          },
+          "monthly_total_cm": {
+           "type": "integer",
+           "description": "daily_avg_cm times the days of the month (28 for February)."
+          }
+         }
+        }
+       }
+      }
+     },
+     "season": {
+      "type": [
+       "object",
+       "null"
+      ],
+      "description": "Flagship resorts only.",
+      "required": [
+       "label",
+       "opening_date",
+       "closing_date_estimate",
+       "notes",
+       "open_months"
+      ],
+      "properties": {
+       "label": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "opening_date": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "closing_date_estimate": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "notes": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "open_months": {
+        "type": "array",
+        "items": {
+         "type": "integer"
+        }
+       }
+      }
+     },
+     "nearby": {
+      "type": "array",
+      "description": "The nearest resorts within 150 km.",
+      "items": {
+       "type": "object",
+       "required": [
+        "slug",
+        "name",
+        "distance_km",
+        "longest_easy_run_km",
+        "vertical_drop_m",
+        "url"
+       ],
+       "properties": {
+        "slug": {
+         "type": "string"
+        },
+        "name": {
+         "type": "string"
+        },
+        "distance_km": {
+         "type": "number"
+        },
+        "longest_easy_run_km": {
+         "type": [
+          "number",
+          "null"
+         ]
+        },
+        "vertical_drop_m": {
+         "type": [
+          "integer",
+          "null"
+         ]
+        },
+        "url": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     "data_coverage": {
+      "$ref": "#/components/schemas/DataCoverage"
+     },
+     "urls": {
+      "$ref": "#/components/schemas/Urls"
+     },
+     "attribution": {
+      "type": "string",
+      "description": "Credit to show with the data."
+     },
+     "sources": {
+      "type": "object",
+      "description": "Where each kind of data comes from.",
+      "required": [
+       "runs_and_lifts",
+       "snow_forecast",
+       "daily_forecast",
+       "snow_history",
+       "places",
+       "passes"
+      ],
+      "properties": {
+       "runs_and_lifts": {
+        "type": "string"
+       },
+       "snow_forecast": {
+        "type": "string"
+       },
+       "daily_forecast": {
+        "type": "string"
+       },
+       "snow_history": {
+        "type": "string"
+       },
+       "places": {
+        "type": "string"
+       },
+       "passes": {
+        "type": "string"
+       }
+      }
+     },
+     "osm_snapshot": {
+      "type": "string",
+      "description": "Date of the OpenStreetMap data.",
+      "format": "date"
+     }
+    }
+   },
+   "SearchAnswer": {
+    "type": "object",
+    "required": [
+     "total",
+     "count",
+     "offset",
+     "next_offset",
+     "sort",
+     "resolved_place",
+     "applied_filters",
+     "excluded_missing_data",
+     "results",
+     "sources",
+     "osm_snapshot"
+    ],
+    "properties": {
+     "total": {
+      "type": "integer",
+      "description": "Resorts that match."
+     },
+     "count": {
+      "type": "integer",
+      "description": "Resorts in this answer."
+     },
+     "offset": {
+      "type": "integer",
+      "description": "Results skipped."
+     },
+     "next_offset": {
+      "type": [
+       "integer",
+       "null"
+      ],
+      "description": "null on the last page."
+     },
+     "sort": {
+      "type": "string",
+      "description": "Order that was used."
+     },
+     "resolved_place": {
+      "type": [
+       "object",
+       "null"
+      ],
+      "description": "What near was taken for. Check it before you use the results.",
+      "required": [
+       "name",
+       "province",
+       "country_code",
+       "type",
+       "lat",
+       "lon",
+       "covers_km",
+       "country",
+       "radius_km",
+       "after_comma_ignored",
+       "other_places"
+      ],
+      "properties": {
+       "name": {
+        "type": "string"
+       },
+       "province": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "country_code": {
+        "type": "string"
+       },
+       "type": {
+        "type": "string",
+        "enum": [
+         "town",
+         "province"
+        ]
+       },
+       "lat": {
+        "type": "number"
+       },
+       "lon": {
+        "type": "number"
+       },
+       "covers_km": {
+        "type": [
+         "number",
+         "null"
+        ],
+        "description": "For a province: how far it reaches from its centre."
+       },
+       "country": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "radius_km": {
+        "type": "number",
+        "description": "The radius that was used."
+       },
+       "after_comma_ignored": {
+        "type": "boolean",
+        "description": "The words after the comma fitted no place of this name."
+       },
+       "other_places": {
+        "type": "array",
+        "description": "Other places of this name. Use one of them as near.",
+        "items": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     "applied_filters": {
+      "type": "object",
+      "description": "The filters that were used, with those of skill_level."
+     },
+     "excluded_missing_data": {
+      "type": "object",
+      "description": "For each filter, how many resorts in the area have no data for it and were left out.",
+      "additionalProperties": {
+       "type": "integer"
+      }
+     },
+     "results": {
+      "type": "array",
+      "description": "The resorts, each with the fields of the list below.",
+      "items": {
+       "$ref": "#/components/schemas/ResortSummary"
+      }
+     },
+     "sources": {
+      "type": "object",
+      "description": "Where each kind of data comes from.",
+      "required": [
+       "runs_and_lifts",
+       "snow_forecast",
+       "daily_forecast",
+       "snow_history",
+       "places",
+       "passes"
+      ],
+      "properties": {
+       "runs_and_lifts": {
+        "type": "string"
+       },
+       "snow_forecast": {
+        "type": "string"
+       },
+       "daily_forecast": {
+        "type": "string"
+       },
+       "snow_history": {
+        "type": "string"
+       },
+       "places": {
+        "type": "string"
+       },
+       "passes": {
+        "type": "string"
+       }
+      }
+     },
+     "osm_snapshot": {
+      "type": "string",
+      "description": "Date of the OpenStreetMap data.",
+      "format": "date"
+     }
+    }
+   },
+   "PlacesAnswer": {
+    "type": "object",
+    "required": [
+     "query",
+     "count",
+     "after_comma_ignored",
+     "results",
+     "attribution"
+    ],
+    "properties": {
+     "query": {
+      "type": "string",
+      "description": "What you asked for."
+     },
+     "count": {
+      "type": "integer",
+      "description": "Places in this answer."
+     },
+     "after_comma_ignored": {
+      "type": "boolean",
+      "description": "The words after the comma fitted no place of this name."
+     },
+     "results": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "required": [
+        "name",
+        "province",
+        "country_code",
+        "type",
+        "lat",
+        "lon",
+        "covers_km",
+        "country",
+        "resorts_within_150_km",
+        "near"
+       ],
+       "properties": {
+        "name": {
+         "type": "string"
+        },
+        "province": {
+         "type": [
+          "string",
+          "null"
+         ]
+        },
+        "country_code": {
+         "type": "string"
+        },
+        "type": {
+         "type": "string",
+         "enum": [
+          "town",
+          "province"
+         ]
+        },
+        "lat": {
+         "type": "number"
+        },
+        "lon": {
+         "type": "number"
+        },
+        "covers_km": {
+         "type": [
+          "number",
+          "null"
+         ]
+        },
+        "country": {
+         "type": [
+          "string",
+          "null"
+         ]
+        },
+        "resorts_within_150_km": {
+         "type": "integer"
+        },
+        "near": {
+         "type": "string",
+         "description": "Use this as near in a search to mean this place."
+        }
+       }
+      }
+     },
+     "attribution": {
+      "type": "string",
+      "description": "Credit to show with the data."
+     }
+    }
+   },
+   "CompareAnswer": {
+    "type": "object",
+    "required": [
+     "slugs",
+     "matrix",
+     "resorts",
+     "url",
+     "sources",
+     "osm_snapshot"
+    ],
+    "properties": {
+     "slugs": {
+      "type": "array",
+      "description": "The resorts, in the order of matrix.values.",
+      "items": {
+       "type": "string"
+      }
+     },
+     "matrix": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "required": [
+        "field",
+        "unit",
+        "values",
+        "highest",
+        "lowest"
+       ],
+       "properties": {
+        "field": {
+         "type": "string"
+        },
+        "unit": {
+         "type": [
+          "string",
+          "null"
+         ]
+        },
+        "values": {
+         "type": "array",
+         "description": "In the order of slugs.",
+         "items": {
+          "type": [
+           "number",
+           "null"
+          ]
+         }
+        },
+        "highest": {
+         "type": [
+          "string",
+          "null"
+         ],
+         "description": "Slug, or null on a tie or with fewer than two known values."
+        },
+        "lowest": {
+         "type": [
+          "string",
+          "null"
+         ]
+        }
+       }
+      }
+     },
+     "resorts": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "required": [
+        "slug",
+        "name",
+        "country_code",
+        "country",
+        "region",
+        "lat",
+        "lon",
+        "tier",
+        "base_elevation_m",
+        "summit_elevation_m",
+        "vertical_drop_m",
+        "lifts",
+        "runs",
+        "pistes_km",
+        "easy_runs",
+        "easy_pct",
+        "intermediate_pct",
+        "advanced_pct",
+        "longest_run_km",
+        "longest_run_name",
+        "longest_easy_run_km",
+        "longest_easy_run_name",
+        "has_night_skiing",
+        "has_snowpark",
+        "has_3d_game",
+        "passes",
+        "adult_day_ticket_usd",
+        "weather",
+        "snow_history",
+        "data_coverage",
+        "urls",
+        "attribution"
+       ],
+       "properties": {
+        "slug": {
+         "type": "string",
+         "description": "Key of the resort in every address."
+        },
+        "name": {
+         "type": "string",
+         "description": "Name in the language you asked for, where there is one."
+        },
+        "country_code": {
+         "type": [
+          "string",
+          "null"
+         ],
+         "description": "ISO 3166-1 alpha-2."
+        },
+        "country": {
+         "type": [
+          "string",
+          "null"
+         ],
+         "description": "Name of the country."
+        },
+        "region": {
+         "type": [
+          "string",
+          "null"
+         ],
+         "description": "State, province or region."
+        },
+        "lat": {
+         "type": "number",
+         "description": "WGS 84."
+        },
+        "lon": {
+         "type": "number",
+         "description": "WGS 84."
+        },
+        "tier": {
+         "type": "string",
+         "description": "flagship: one of the 27 resorts with checked prices, seasons and transfers.",
+         "enum": [
+          "flagship",
+          "standard"
+         ]
+        },
+        "base_elevation_m": {
+         "type": [
+          "integer",
+          "null"
+         ],
+         "description": "Lowest point, metres above sea level."
+        },
+        "summit_elevation_m": {
+         "type": [
+          "integer",
+          "null"
+         ],
+         "description": "Highest point, metres above sea level."
+        },
+        "vertical_drop_m": {
+         "type": [
+          "integer",
+          "null"
+         ],
+         "description": "Summit minus base, metres."
+        },
+        "lifts": {
+         "type": [
+          "integer",
+          "null"
+         ],
+         "description": "Lifts mapped in OpenStreetMap."
+        },
+        "runs": {
+         "type": [
+          "integer",
+          "null"
+         ],
+         "description": "Operating downhill runs mapped in OpenStreetMap. Pieces of one name count once, so the number can differ from the one the resort gives."
+        },
+        "pistes_km": {
+         "type": [
+          "number",
+          "null"
+         ],
+         "description": "Total length of pistes."
+        },
+        "easy_runs": {
+         "type": [
+          "integer",
+          "null"
+         ],
+         "description": "Novice and easy runs."
+        },
+        "easy_pct": {
+         "type": [
+          "integer",
+          "null"
+         ],
+         "description": "Share of the runs with a known grade."
+        },
+        "intermediate_pct": {
+         "type": [
+          "integer",
+          "null"
+         ],
+         "description": "Share of intermediate runs."
+        },
+        "advanced_pct": {
+         "type": [
+          "integer",
+          "null"
+         ],
+         "description": "Advanced and expert."
+        },
+        "longest_run_km": {
+         "type": [
+          "number",
+          "null"
+         ],
+         "description": "The longest continuous run of one name in OpenStreetMap, freeride left out. Not a figure of the resort."
+        },
+        "longest_run_name": {
+         "type": [
+          "string",
+          "null"
+         ],
+         "description": "null when OpenStreetMap has no name for it, or only the name of a road."
+        },
+        "longest_easy_run_km": {
+         "type": [
+          "number",
+          "null"
+         ],
+         "description": "The same, from novice and easy runs alone."
+        },
+        "longest_easy_run_name": {
+         "type": [
+          "string",
+          "null"
+         ],
+         "description": "null when OpenStreetMap has no name for it, or only the name of a road."
+        },
+        "has_night_skiing": {
+         "type": [
+          "boolean",
+          "null"
+         ],
+         "description": "true or null. null means no record, not no."
+        },
+        "has_snowpark": {
+         "type": [
+          "boolean",
+          "null"
+         ],
+         "description": "true or null. null means no record, not no."
+        },
+        "has_3d_game": {
+         "type": "boolean",
+         "description": "Its runs can be skied in 3D on the site."
+        },
+        "passes": {
+         "type": "array",
+         "description": "Season passes that include the resort. Empty: on none of the four.",
+         "items": {
+          "type": "string",
+          "enum": [
+           "epic",
+           "ikon",
+           "indy",
+           "mountain_collective"
+          ]
+         }
+        },
+        "adult_day_ticket_usd": {
+         "type": [
+          "number",
+          "null"
+         ],
+         "description": "Checked price of one adult day. Flagship resorts only."
+        },
+        "weather": {
+         "$ref": "#/components/schemas/Weather"
+        },
+        "snow_history": {
+         "type": [
+          "array",
+          "null"
+         ],
+         "items": {
+          "type": [
+           "object",
+           "null"
+          ],
+          "required": [
+           "month",
+           "daily_avg_cm",
+           "monthly_total_cm"
+          ],
+          "properties": {
+           "month": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 12
+           },
+           "daily_avg_cm": {
+            "type": "number",
+            "description": "Average new snow a day."
+           },
+           "monthly_total_cm": {
+            "type": "integer",
+            "description": "daily_avg_cm times the days of the month (28 for February)."
+           }
+          }
+         }
+        },
+        "data_coverage": {
+         "$ref": "#/components/schemas/DataCoverage"
+        },
+        "urls": {
+         "$ref": "#/components/schemas/Urls"
+        },
+        "attribution": {
+         "type": "string",
+         "description": "Credit to show with the data."
+        }
+       }
+      }
+     },
+     "url": {
+      "type": "string",
+      "description": "This comparison on the site."
+     },
+     "sources": {
+      "type": "object",
+      "description": "Where each kind of data comes from.",
+      "required": [
+       "runs_and_lifts",
+       "snow_forecast",
+       "daily_forecast",
+       "snow_history",
+       "places",
+       "passes"
+      ],
+      "properties": {
+       "runs_and_lifts": {
+        "type": "string"
+       },
+       "snow_forecast": {
+        "type": "string"
+       },
+       "daily_forecast": {
+        "type": "string"
+       },
+       "snow_history": {
+        "type": "string"
+       },
+       "places": {
+        "type": "string"
+       },
+       "passes": {
+        "type": "string"
+       }
+      }
+     },
+     "osm_snapshot": {
+      "type": "string",
+      "description": "Date of the OpenStreetMap data.",
+      "format": "date"
+     }
+    }
+   },
+   "PassAnswer": {
+    "type": "object",
+    "required": [
+     "trip",
+     "missing",
+     "total_days",
+     "day_tickets_usd",
+     "cheapest",
+     "a_pass_pays_off",
+     "options",
+     "not_useful",
+     "season",
+     "prices_checked_on",
+     "note",
+     "url",
+     "source",
+     "attribution"
+    ],
+    "properties": {
+     "trip": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "required": [
+        "slug",
+        "name",
+        "days",
+        "peak_days",
+        "day_ticket_usd",
+        "price_from"
+       ],
+       "properties": {
+        "slug": {
+         "type": "string"
+        },
+        "name": {
+         "type": "string"
+        },
+        "days": {
+         "type": "integer"
+        },
+        "peak_days": {
+         "type": "integer"
+        },
+        "day_ticket_usd": {
+         "type": [
+          "number",
+          "null"
+         ]
+        },
+        "price_from": {
+         "type": [
+          "string",
+          "null"
+         ],
+         "description": "you, worldskimap or null."
+        }
+       }
+      }
+     },
+     "missing": {
+      "type": "array",
+      "description": "Stays without a known price. They are in no sum.",
+      "items": {
+       "type": "string"
+      }
+     },
+     "total_days": {
+      "type": "integer",
+      "description": "Days that are in the sums."
+     },
+     "day_tickets_usd": {
+      "type": [
+       "number",
+       "null"
+      ],
+      "description": "All days paid with day tickets."
+     },
+     "cheapest": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "day_tickets, or the product that costs least in total."
+     },
+     "a_pass_pays_off": {
+      "type": [
+       "boolean",
+       "null"
+      ],
+      "description": "null when no price of a day ticket is known."
+     },
+     "options": {
+      "type": "array",
+      "description": "Cheapest first.",
+      "items": {
+       "type": "object",
+       "required": [
+        "product",
+        "name",
+        "on_sale",
+        "pass_price_usd",
+        "extra_tickets_usd",
+        "total_usd",
+        "vs_day_tickets_usd",
+        "covered_days",
+        "discounted_days",
+        "break_even_day",
+        "conditions",
+        "stays"
+       ],
+       "properties": {
+        "product": {
+         "type": "string",
+         "enum": [
+          "epic",
+          "epic_local",
+          "ikon",
+          "ikon_base",
+          "mountain_collective",
+          "indy",
+          "indy_plus"
+         ]
+        },
+        "name": {
+         "type": "string"
+        },
+        "on_sale": {
+         "type": "boolean"
+        },
+        "pass_price_usd": {
+         "type": "number"
+        },
+        "extra_tickets_usd": {
+         "type": "number",
+         "description": "Day tickets the pass does not cover."
+        },
+        "total_usd": {
+         "type": "number"
+        },
+        "vs_day_tickets_usd": {
+         "type": "number",
+         "description": "total_usd minus day_tickets_usd. Above zero the pass costs more."
+        },
+        "covered_days": {
+         "type": "integer"
+        },
+        "discounted_days": {
+         "type": "integer"
+        },
+        "break_even_day": {
+         "type": [
+          "integer",
+          "null"
+         ],
+         "description": "Day of the trip on which the pass has paid for itself."
+        },
+        "conditions": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "required": [
+           "slug",
+           "condition"
+          ],
+          "properties": {
+           "slug": {
+            "type": "string"
+           },
+           "condition": {
+            "type": "string"
+           }
+          }
+         }
+        },
+        "stays": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "required": [
+           "slug",
+           "days",
+           "covered_days",
+           "blackout_days",
+           "discounted_days",
+           "full_price_days",
+           "extra_tickets_usd"
+          ],
+          "properties": {
+           "slug": {
+            "type": "string"
+           },
+           "days": {
+            "type": "integer"
+           },
+           "covered_days": {
+            "type": "integer"
+           },
+           "blackout_days": {
+            "type": "integer"
+           },
+           "discounted_days": {
+            "type": "integer"
+           },
+           "full_price_days": {
+            "type": "integer"
+           },
+           "extra_tickets_usd": {
+            "type": "number"
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "not_useful": {
+      "type": "array",
+      "description": "Passes that cover no day of this trip.",
+      "items": {
+       "type": "string",
+       "enum": [
+        "epic",
+        "epic_local",
+        "ikon",
+        "ikon_base",
+        "mountain_collective",
+        "indy",
+        "indy_plus"
+       ]
+      }
+     },
+     "season": {
+      "type": "string",
+      "description": "Winter of the prices."
+     },
+     "prices_checked_on": {
+      "type": "string",
+      "description": "Day of the last check.",
+      "format": "date"
+     },
+     "note": {
+      "type": "string",
+      "description": "What the sums leave out."
+     },
+     "url": {
+      "type": "string",
+      "description": "This trip in the calculator of the site."
+     },
+     "source": {
+      "type": "string",
+      "description": "Where the rules and prices come from."
+     },
+     "attribution": {
+      "type": "string",
+      "description": "Credit to show with the data."
+     }
+    }
+   }
+  },
+  "responses": {
+   "BadRequest": {
+    "description": "A parameter is wrong. The message says which and what it takes.",
+    "content": {
+     "application/json": {
+      "schema": {
+       "$ref": "#/components/schemas/Error"
+      },
+      "example": {
+       "error": {
+        "code": "invalid_parameter",
+        "message": "limit must be between 1 and 50.",
+        "parameter": "limit"
+       },
+       "docs": "https://worldskimap.com/open-data"
+      }
+     }
+    }
+   },
+   "NotFound": {
+    "description": "No such resort, place or endpoint.",
+    "content": {
+     "application/json": {
+      "schema": {
+       "$ref": "#/components/schemas/Error"
+      },
+      "example": {
+       "error": {
+        "code": "place_not_found",
+        "message": "No town or province is called HND. Airport codes do not work, use the city. Look it up with /api/v1/places/search?q=.",
+        "parameter": "near",
+        "did_you_mean": []
+       },
+       "docs": "https://worldskimap.com/open-data"
+      }
+     }
+    }
+   },
+   "TooManyRequests": {
+    "description": "Too many requests. Wait as long as Retry-After says.",
+    "headers": {
+     "Retry-After": {
+      "description": "Seconds to wait.",
+      "schema": {
+       "type": "integer"
+      }
+     }
+    },
+    "content": {
+     "application/json": {
+      "schema": {
+       "$ref": "#/components/schemas/Error"
+      },
+      "example": {
+       "error": {
+        "code": "rate_limited",
+        "message": "Too many requests. Try again in 1 s. The limit is 60 a minute for each IP address.",
+        "parameter": null
+       },
+       "docs": "https://worldskimap.com/open-data"
+      }
+     }
+    }
+   },
+   "Unavailable": {
+    "description": "Starting or busy. Try again after Retry-After.",
+    "headers": {
+     "Retry-After": {
+      "description": "Seconds to wait.",
+      "schema": {
+       "type": "integer"
+      }
+     }
+    },
+    "content": {
+     "application/json": {
+      "schema": {
+       "$ref": "#/components/schemas/Error"
+      },
+      "example": {
+       "error": {
+        "code": "starting",
+        "message": "The API is starting. Try again in a few seconds.",
+        "parameter": null
+       },
+       "docs": "https://worldskimap.com/open-data"
+      }
+     }
+    }
+   }
+  }
+ }
+}

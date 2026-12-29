@@ -1,0 +1,12 @@
+{
+  "name": "worldskimap-open-data",
+  "version": "1.0.0",
+  "description": "Read-only MCP server for the free WorldSkiMap ski resort API",
+  "license": "MIT",
+  "type": "module",
+  "bin": { "worldskimap-mcp": "mcp/server.mjs" },
+  "files": ["mcp", "openapi"],
+  "engines": { "node": ">=18" },
+  "homepage": "https://worldskimap.com/open-data",
+  "repository": { "type": "git", "url": "git+https://github.com/shing19/worldskimap-open-data.git" }
+}

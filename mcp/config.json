@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "worldskimap": {
+      "command": "npx",
+      "args": ["-y", "github:shing19/worldskimap-open-data"]
+    }
+  }
+}

@@ -1,0 +1,4 @@
+node_modules/
+.DS_Store
+# Attached to the releases, not kept in the history
+data/
