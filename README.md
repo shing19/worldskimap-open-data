@@ -6,10 +6,6 @@
 
 [Documentation and live query box](https://worldskimap.com/open-data) · [Download the data](https://github.com/shing19/worldskimap-open-data/releases/latest) · [简体中文](#简体中文) · [日本語](#日本語)
 
-<!-- status -->
-> The dataset files are in the releases now. The API and the documentation page on worldskimap.com are being rolled out. Until they are, their links answer 404.
-<!-- /status -->
-
 ## Try it
 
 Which resorts within 200 km of Tokyo suit beginners and have an easy run of 2 km or more?

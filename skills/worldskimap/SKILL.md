@@ -56,7 +56,7 @@ Most resorts that people visit from Tokyo lie 150 to 220 km away, so use `radius
 - `longest_run_km` and `longest_easy_run_km` are the longest continuous run of one name in OpenStreetMap. Do not call them the official longest descent.
 - `weather` is a model forecast (NOAA GFS), not a snow report. `150` cm means 150 or more. It says nothing about snow depth or open lifts. Send people to `urls.official` for that.
 - `distance_km` is a straight line. Driving takes longer.
-- Prices, season dates and transfers are known for the 27 flagship resorts only. `max_day_ticket_usd` and `open_in_month` therefore leave out almost everything else.
+- Day ticket prices (26 of 27 flagships), season dates and transfers (27 flagships) are known for flagship resorts only. `max_day_ticket_usd` and `open_in_month` therefore leave out almost everything else.
 - In the pass calculator, stays listed in `missing` have no known price and are in no sum. Ask for the price and send `slug:days:0:price`. Check `on_sale`: passes stop selling early in the season.
 - Often no pass pays off. Say so when `cheapest` is `day_tickets`.
 
