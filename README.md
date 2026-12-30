@@ -3,6 +3,8 @@
 **5,783 ski resorts worldwide as an open dataset, a free query API without a key, an Agent Skill and an MCP server.**
 
 [![Data: ODbL 1.0](https://img.shields.io/badge/data-ODbL_1.0-1f6feb)](DATA-LICENSE.md) [![Code: MIT](https://img.shields.io/badge/code-MIT-2da44e)](LICENSE) [![OpenAPI 3.1](https://img.shields.io/badge/OpenAPI-3.1-6e40c9)](openapi/openapi.json) [![Glama MCP server](https://glama.ai/mcp/servers/shing19/worldskimap-open-data/badges/score.svg)](https://glama.ai/mcp/servers/shing19/worldskimap-open-data) [![skills.sh](https://skills.sh/b/shing19/worldskimap-open-data)](https://skills.sh/shing19/worldskimap-open-data)
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-shing19-worldskimap-open-data-47c66aa7/badge.svg)](https://www.tensorblock.co/mcp/servers/github-shing19-worldskimap-open-data-47c66aa7)
+
 
 [Documentation and live query box](https://worldskimap.com/open-data) · [Download the data](https://github.com/shing19/worldskimap-open-data/releases/latest) · [简体中文](#简体中文) · [日本語](#日本語)
 
