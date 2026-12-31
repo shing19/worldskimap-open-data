@@ -63,6 +63,8 @@ Then ask: *Find a beginner resort near Tokyo with a long easy run.*
 
 Browse tools and test online via the [Glama MCP server listing](https://glama.ai/mcp/servers/shing19/worldskimap-open-data) or [MCP Inspector](https://glama.ai/mcp/inspector). Hosted read-only Streamable HTTP endpoint: `https://worldskimap.com/mcp`.
 
+The skill and the MCP server are listed on [Glama](https://glama.ai/mcp/servers/shing19/worldskimap-open-data), [ClawHub](https://clawhub.ai/shing19/skills/worldskimap), [SkillsMP](https://skillsmp.com/creators/shing19/worldskimap-open-data/skills-worldskimap), [skills.sh](https://skills.sh/shing19/worldskimap-open-data).
+
 **ChatGPT**: create a GPT, open Actions, import `https://worldskimap.com/api/v1/openapi.json`, and set authentication to None.
 
 Scripts for [curl](examples/curl.sh), [Python](examples/python_example.py) and [TypeScript](examples/typescript_example.ts) are in [`examples/`](examples).
@@ -102,6 +104,8 @@ Each [release](https://github.com/shing19/worldskimap-open-data/releases) has th
 
 - `worldskimap-resorts-summary.csv` (UTF-8, empty cell: no data)
 - `worldskimap-resorts-summary.json` (with a note on every column)
+
+The same dataset is on [Hugging Face](https://huggingface.co/datasets/shing1903/worldskimap-open-data), [Kaggle](https://www.kaggle.com/datasets/shing19/global-ski-resorts-open-dataset-5783-resorts) and, with a DOI, on [Zenodo](https://doi.org/10.5281/zenodo.25822562).
 
 ```python
 import pandas as pd
