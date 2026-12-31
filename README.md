@@ -2,7 +2,7 @@
 
 **5,783 ski resorts worldwide as an open dataset, a free query API without a key, an Agent Skill and an MCP server.**
 
-[![Data: ODbL 1.0](https://img.shields.io/badge/data-ODbL_1.0-1f6feb)](DATA-LICENSE.md) [![Code: MIT](https://img.shields.io/badge/code-MIT-2da44e)](LICENSE) [![OpenAPI 3.1](https://img.shields.io/badge/OpenAPI-3.1-6e40c9)](openapi/openapi.json) [![Glama MCP server](https://glama.ai/mcp/servers/shing19/worldskimap-open-data/badges/score.svg)](https://glama.ai/mcp/servers/shing19/worldskimap-open-data) [![skills.sh](https://skills.sh/b/shing19/worldskimap-open-data)](https://skills.sh/shing19/worldskimap-open-data)
+[![Data: ODbL 1.0](https://img.shields.io/badge/data-ODbL_1.0-1f6feb)](DATA-LICENSE.md) [![Code: MIT](https://img.shields.io/badge/code-MIT-2da44e)](LICENSE) [![OpenAPI 3.1](https://img.shields.io/badge/OpenAPI-3.1-6e40c9)](openapi/openapi.json) [![Glama MCP server](https://glama.ai/mcp/servers/shing19/worldskimap-open-data/badges/score.svg)](https://glama.ai/mcp/servers/shing19/worldskimap-open-data) [![skills.sh](https://skills.sh/b/shing19/worldskimap-open-data)](https://skills.sh/shing19/worldskimap-open-data) [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25822563.svg)](https://doi.org/10.5281/zenodo.25822563)
 
 [Documentation and live query box](https://worldskimap.com/open-data) · [Download the data](https://github.com/shing19/worldskimap-open-data/releases/latest) · [简体中文](#简体中文) · [日本語](#日本語)
 
@@ -154,7 +154,9 @@ To cite it:
   year      = {2026},
   version   = {2026.12},
   publisher = {WorldSkiMap},
-  url       = {https://worldskimap.com/open-data}
+  doi       = {10.5281/zenodo.25822563},
+  url       = {https://worldskimap.com/open-data},
+  note      = {DOI for all versions: 10.5281/zenodo.25822562}
 }
 ```
 
